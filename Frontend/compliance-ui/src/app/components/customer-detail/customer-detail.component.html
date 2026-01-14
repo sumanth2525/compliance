@@ -1,0 +1,92 @@
+<div class="container">
+  <button (click)="goBack()" class="btn btn-back">← Back to Profiles</button>
+
+  <div *ngIf="loading" class="loading">Loading...</div>
+  <div *ngIf="error" class="error-message">{{ error }}</div>
+
+  <div *ngIf="!loading && !error && profile">
+    <h1>Customer Profile: {{ profile.customerNumber }}</h1>
+
+    <div class="profile-section">
+      <h2>Profile Details</h2>
+      <div class="profile-grid">
+        <div class="profile-item">
+          <label>Customer Number:</label>
+          <span>{{ profile.customerNumber }}</span>
+        </div>
+        <div class="profile-item">
+          <label>Name:</label>
+          <span>{{ profile.firstName }} {{ profile.lastName }}</span>
+        </div>
+        <div class="profile-item">
+          <label>Email:</label>
+          <span>{{ profile.email || 'N/A' }}</span>
+        </div>
+        <div class="profile-item">
+          <label>Phone:</label>
+          <span>{{ profile.phone || 'N/A' }}</span>
+        </div>
+        <div class="profile-item">
+          <label>Address:</label>
+          <span>
+            <span *ngIf="profile.address1">{{ profile.address1 }}</span>
+            <span *ngIf="profile.city">, {{ profile.city }}</span>
+            <span *ngIf="profile.state">, {{ profile.state }}</span>
+            <span *ngIf="profile.zipCode"> {{ profile.zipCode }}</span>
+            <span *ngIf="!profile.address1 && !profile.city">N/A</span>
+          </span>
+        </div>
+        <div class="profile-item">
+          <label>Status:</label>
+          <span class="status-badge" [class.status-active]="profile.status === 'Active'"
+                [class.status-review]="profile.status === 'Review'"
+                [class.status-inactive]="profile.status === 'Inactive'">
+            {{ profile.status }}
+          </span>
+        </div>
+        <div class="profile-item">
+          <label>Risk Score:</label>
+          <span>{{ profile.riskScore ?? 'N/A' }}</span>
+        </div>
+        <div class="profile-item">
+          <label>Last Adverse Media:</label>
+          <span>{{ formatDate(profile.lastAdverseMediaAt) }}</span>
+        </div>
+        <div class="profile-item">
+          <label>Modified At:</label>
+          <span>{{ formatDate(profile.modifiedAt) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="events-section">
+      <h2>Adverse Media Events</h2>
+      <div *ngIf="adverseMediaEvents.length === 0" class="no-events">
+        No adverse media events found for this customer.
+      </div>
+      <div *ngIf="adverseMediaEvents.length > 0" class="events-list">
+        <div *ngFor="let event of adverseMediaEvents" class="event-card">
+          <div class="event-header">
+            <span class="event-severity" [ngClass]="getSeverityClass(event.severity)">
+              {{ event.severity }}
+            </span>
+            <span class="event-type">{{ event.eventType }}</span>
+            <span class="event-date">{{ formatDate(event.eventDate || event.receivedAt) }}</span>
+          </div>
+          <div class="event-body">
+            <div *ngIf="event.headline" class="event-headline">
+              <strong>Headline:</strong> {{ event.headline }}
+            </div>
+            <div *ngIf="event.source" class="event-source">
+              <strong>Source:</strong> {{ event.source }}
+            </div>
+            <div class="event-id">
+              <strong>External Event ID:</strong> {{ event.externalEventId }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,65 @@
+<div class="container">
+  <h1>Customer Profiles</h1>
+
+  <div class="search-section">
+    <div class="search-box">
+      <input 
+        type="text" 
+        [(ngModel)]="searchTerm" 
+        placeholder="Search by Customer Number, Name, or Email..."
+        (keyup.enter)="onSearch()"
+        class="search-input">
+      <button (click)="onSearch()" class="btn btn-primary">Search</button>
+    </div>
+  </div>
+
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    Loading...
+  </div>
+
+  <div *ngIf="!loading && !error">
+    <table class="profiles-table">
+      <thead>
+        <tr>
+          <th>Customer Number</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th>Risk Score</th>
+          <th>Last Adverse Media</th>
+          <th>Modified At</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let profile of profiles" class="profile-row" (click)="viewDetails(profile.customerNumber)">
+          <td>{{ profile.customerNumber }}</td>
+          <td>{{ profile.firstName }} {{ profile.lastName }}</td>
+          <td>{{ profile.email || 'N/A' }}</td>
+          <td>
+            <span class="status-badge" [class.status-active]="profile.status === 'Active'"
+                  [class.status-review]="profile.status === 'Review'"
+                  [class.status-inactive]="profile.status === 'Inactive'">
+              {{ profile.status }}
+            </span>
+          </td>
+          <td>{{ profile.riskScore ?? 'N/A' }}</td>
+          <td>{{ formatDate(profile.lastAdverseMediaAt) }}</td>
+          <td>{{ formatDate(profile.modifiedAt) }}</td>
+          <td>
+            <button (click)="viewDetails(profile.customerNumber); $event.stopPropagation()" 
+                    class="btn btn-sm btn-secondary">View</button>
+          </td>
+        </tr>
+        <tr *ngIf="profiles.length === 0">
+          <td colspan="8" class="no-data">No customer profiles found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+

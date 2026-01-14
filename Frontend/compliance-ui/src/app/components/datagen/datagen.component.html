@@ -1,0 +1,66 @@
+<div class="container">
+  <h1>Datagen ETL</h1>
+
+  <div class="action-section">
+    <button 
+      (click)="runSync()" 
+      [disabled]="running" 
+      class="btn btn-primary btn-large">
+      <span *ngIf="!running">Run Sync to Beta</span>
+      <span *ngIf="running">Running...</span>
+    </button>
+    <button (click)="loadRunHistory()" class="btn btn-secondary">Refresh</button>
+  </div>
+
+  <div *ngIf="successMessage" class="success-message">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+
+  <div class="runs-section">
+    <h2>Run History</h2>
+    <div *ngIf="loading" class="loading">Loading...</div>
+
+    <div *ngIf="!loading">
+      <table class="runs-table">
+        <thead>
+          <tr>
+            <th>Run ID</th>
+            <th>Started At</th>
+            <th>Ended At</th>
+            <th>Duration</th>
+            <th>Status</th>
+            <th>Rows Read</th>
+            <th>Rows Staged</th>
+            <th>Rows Merged</th>
+            <th>Error</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let run of runs">
+            <td>{{ run.runId }}</td>
+            <td>{{ formatDate(run.startedAt) }}</td>
+            <td>{{ formatDate(run.endedAt) }}</td>
+            <td>{{ getDuration(run.startedAt, run.endedAt) }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="getStatusClass(run.status)">
+                {{ run.status }}
+              </span>
+            </td>
+            <td>{{ run.rowsRead }}</td>
+            <td>{{ run.rowsStaged }}</td>
+            <td>{{ run.rowsMerged }}</td>
+            <td class="error-cell">{{ run.errorMessage || '-' }}</td>
+          </tr>
+          <tr *ngIf="runs.length === 0">
+            <td colspan="9" class="no-data">No run history found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
